@@ -1,0 +1,24 @@
+const packages = [
+  { id: 'umrah-reguler', title: 'Paket Umrah Reguler', days: 'Informasi durasi', departure: 'Jadwal sesuai konfirmasi', airline: 'Maskapai dikonfirmasi saat penawaran', price: 'Hubungi kami', image: 'https://images.unsplash.com/photo-1564769625905-50e93615e769?auto=format&fit=crop&w=1100&q=85', desc: 'Program perjalanan umrah dengan pendampingan dan informasi persiapan yang disampaikan secara transparan. Detail fasilitas, hotel, jadwal, dan biaya akan diberikan oleh tim MUNCE UMRAH.', hotels: 'Informasi hotel tersedia saat konsultasi.' },
+  { id: 'umrah-plus', title: 'Paket Umrah Plus', days: 'Informasi durasi', departure: 'Jadwal sesuai konfirmasi', airline: 'Maskapai dikonfirmasi saat penawaran', price: 'Hubungi kami', image: 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fit=crop&w=1100&q=85', desc: 'Pilihan program perjalanan dengan layanan tambahan sesuai program yang tersedia. Hubungi tim MUNCE UMRAH untuk memperoleh rincian resmi mengenai tujuan, fasilitas, jadwal, dan biaya.', hotels: 'Informasi hotel tersedia saat konsultasi.' },
+  { id: 'umrah-keluarga', title: 'Paket Umrah Keluarga', days: 'Informasi durasi', departure: 'Jadwal sesuai konfirmasi', airline: 'Maskapai dikonfirmasi saat penawaran', price: 'Hubungi kami', image: 'https://images.unsplash.com/photo-1519817650390-64a93db51149?auto=format&fit=crop&w=1100&q=85', desc: 'Rencanakan perjalanan ibadah bersama keluarga dengan konsultasi kebutuhan jamaah. Ketersediaan kamar, fasilitas, jadwal, dan ketentuan perjalanan dikonfirmasi langsung oleh tim kami.', hotels: 'Informasi hotel tersedia saat konsultasi.' }
+];
+const $ = (s, root=document) => root.querySelector(s);
+function wa(message) {
+  const number = (window.MUNCE_CONFIG?.whatsapp || '').replace(/\D/g, '');
+  if (!number) { alert('Nomor WhatsApp belum diatur. Buka assets/js/config.js lalu isi nomor WhatsApp resmi MUNCE UMRAH.'); return; }
+  window.open(`https://wa.me/${number}?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
+}
+function packageCard(p) { return `<article class="package-card"><img src="${p.image}" alt="Ilustrasi perjalanan umrah"><div class="package-body"><div class="meta"><span>◷ ${p.days}</span><span>✦ ${p.departure}</span></div><h3>${p.title}</h3><div class="price">${p.price}</div><a class="btn btn-gold" href="detail-paket.html?paket=${p.id}">LIHAT DETAIL</a></div></article>`; }
+document.addEventListener('DOMContentLoaded', () => {
+  const toggle = $('.menu-toggle'); if (toggle) toggle.addEventListener('click', () => $('.nav-links')?.classList.toggle('show'));
+  const cards = $('[data-package-list]'); if (cards) cards.innerHTML = packages.map(packageCard).join('');
+  const detail = $('[data-package-detail]'); if (detail) {
+    const id = new URLSearchParams(location.search).get('paket'); const p = packages.find(x => x.id === id) || packages[0];
+    detail.innerHTML = `<div><img src="${p.image}" alt="Ilustrasi perjalanan umrah"><h2>Rincian Perjalanan</h2><p>${p.desc}</p><ul><li>Durasi: ${p.days}</li><li>Keberangkatan: ${p.departure}</li><li>Maskapai: ${p.airline}</li><li>Hotel: ${p.hotels}</li></ul><div class="price">${p.price}</div><p><small>Informasi di halaman ini merupakan contoh tampilan. Konfirmasi rincian resmi sebelum melakukan pendaftaran.</small></p></div><div class="form-card"><h2>Konsultasi Paket</h2><p>Isi data singkat berikut. Pesan akan disiapkan melalui WhatsApp setelah nomor resmi diatur.</p><form data-wa-form><div class="field"><label>Nama lengkap</label><input name="name" required></div><div class="field"><label>Nomor WhatsApp</label><input name="phone" required></div><div class="field"><label>Jumlah jamaah</label><input name="participants" type="number" min="1" value="1"></div><div class="field"><label>Pesan</label><textarea name="message" placeholder="Tuliskan pertanyaan atau rencana keberangkatan"></textarea></div><button class="btn btn-gold" type="submit">KONSULTASI VIA WHATSAPP</button></form></div>`;
+  }
+  document.querySelectorAll('[data-wa]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); wa('Assalamu’alaikum, saya ingin konsultasi perjalanan umrah bersama MUNCE UMRAH.'); }));
+  document.querySelectorAll('[data-wa-form]').forEach(form => form.addEventListener('submit', e => { e.preventDefault(); const d = new FormData(form); wa(`Assalamu’alaikum MUNCE UMRAH, saya ingin konsultasi.\nNama: ${d.get('name')}\nNomor WhatsApp: ${d.get('phone')}\nJumlah jamaah: ${d.get('participants')}\nPesan: ${d.get('message') || '-'}`); }));
+  document.querySelectorAll('[data-config="email"]').forEach(el => el.textContent = window.MUNCE_CONFIG?.email || 'Isi email resmi pada konfigurasi');
+  document.querySelectorAll('[data-config="address"]').forEach(el => el.textContent = window.MUNCE_CONFIG?.address || 'Isi alamat resmi pada konfigurasi');
+});
